@@ -85,7 +85,7 @@ public class NUnitEventListener(ITestConverterCommon testConverter, INUnit3TestE
             switch (node.Type)
             {
                 case NUnitTestEventHeader.EventType.StartTest:
-                    TestStarted(new NUnitTestEventStartTest(node));
+                    TestStarted(node.Id);
                     break;
 
                 case NUnitTestEventHeader.EventType.TestCase:
@@ -139,14 +139,16 @@ public class NUnitEventListener(ITestConverterCommon testConverter, INUnit3TestE
     }
     #endregion
 
-    public void TestStarted(INUnitTestEventStartTest testNode)
+    public void TestStarted(INUnitTestEventStartTest testNode) => TestStarted(testNode.Id);
+
+    private void TestStarted(string testId)
     {
         if (Executor.IsCancelled)
         {
             return;
         }
 
-        var ourCase = TestConverter.GetCachedTestCase(testNode.Id);
+        var ourCase = TestConverter.GetCachedTestCase(testId);
 
         // Simply ignore any TestCase not found in the cache
         if (ourCase != null)
